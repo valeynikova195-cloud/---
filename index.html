@@ -1,0 +1,1175 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СМАРТ-ПИТАНИЕ — Ирина Белякова</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f3efe8;
+      --cream-deep: #e8e0d4;
+      --ink: #2a2a26;
+      --ink-soft: #4a4740;
+      --sage: #3d4a3c;
+      --sage-mid: #5a6b58;
+      --sage-soft: #8a9a86;
+      --accent: #a67c52;
+      --accent-soft: #c4a484;
+      --line: rgba(61, 74, 60, 0.18);
+      --white: #faf8f4;
+      --shadow: 0 24px 60px rgba(42, 42, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #1c1e1b;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      width: min(96vw, 1440px);
+      height: min(94vh, 810px);
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.04);
+      background: var(--cream);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(138, 154, 134, 0.18), transparent 55%),
+        radial-gradient(900px 400px at 100% 100%, rgba(166, 124, 82, 0.08), transparent 50%),
+        var(--cream);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      z-index: 1;
+    }
+
+    .slide > * { position: relative; z-index: 2; }
+
+    .num {
+      position: absolute;
+      top: 28px;
+      left: 36px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--sage);
+      background: rgba(250, 248, 244, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 5;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .split.reverse { grid-template-columns: 0.95fr 1.05fr; }
+    .split.reverse .copy { order: 2; }
+    .split.reverse .visual { order: 1; }
+
+    .copy {
+      padding: 52px 40px 78px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .visual {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+      transform: scale(1.02);
+      transition: transform 8s ease;
+    }
+
+    .slide.active .visual img { transform: scale(1.08); }
+
+    .visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(243,239,232,0.35), transparent 28%);
+      pointer-events: none;
+    }
+
+    .split.reverse .visual::after {
+      background: linear-gradient(270deg, rgba(243,239,232,0.35), transparent 28%);
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    h1, h2, .display {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      color: var(--sage);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    h1 { font-size: clamp(42px, 5.2vw, 72px); }
+    h2 { font-size: clamp(24px, 2.6vw, 36px); max-width: 18ch; }
+    .display { font-size: clamp(26px, 3vw, 40px); }
+
+    .lede {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      max-width: 40ch;
+      font-weight: 400;
+    }
+
+    .lead-strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(18px, 1.7vw, 24px);
+      line-height: 1.3;
+      color: var(--ink);
+      max-width: 24ch;
+      font-weight: 500;
+    }
+
+    .muted { color: var(--ink-soft); }
+
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: var(--accent-soft);
+      margin: 4px 0;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .checklist li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+
+    .slide.active .checklist li {
+      animation: listIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .checklist li:nth-child(1) { animation-delay: 0.18s; }
+    .slide.active .checklist li:nth-child(2) { animation-delay: 0.26s; }
+    .slide.active .checklist li:nth-child(3) { animation-delay: 0.34s; }
+    .slide.active .checklist li:nth-child(4) { animation-delay: 0.42s; }
+    .slide.active .checklist li:nth-child(5) { animation-delay: 0.5s; }
+    .slide.active .checklist li:nth-child(6) { animation-delay: 0.58s; }
+    .slide.active .two-col .checklist:nth-child(2) li:nth-child(1) { animation-delay: 0.22s; }
+    .slide.active .two-col .checklist:nth-child(2) li:nth-child(2) { animation-delay: 0.3s; }
+    .slide.active .two-col .checklist:nth-child(2) li:nth-child(3) { animation-delay: 0.38s; }
+    .slide.active .two-col .checklist:nth-child(2) li:nth-child(4) { animation-delay: 0.46s; }
+    .slide.active .two-col .checklist:nth-child(2) li:nth-child(5) { animation-delay: 0.54s; }
+
+    .checklist li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: var(--sage-mid);
+      box-shadow: 0 0 0 4px rgba(90, 107, 88, 0.12);
+    }
+
+    .quote-block {
+      border-left: 2px solid var(--accent-soft);
+      padding-left: 18px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(18px, 1.7vw, 22px);
+      line-height: 1.3;
+      color: var(--sage);
+      font-style: italic;
+      max-width: 28ch;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sage);
+      background: rgba(255,255,255,0.4);
+      width: fit-content;
+    }
+
+    /* Title slide */
+    .slide-title {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .brand-mark {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(48px, 6vw, 84px);
+      line-height: 0.95;
+      color: var(--sage);
+    }
+
+    .brand-sub {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(22px, 2.4vw, 32px);
+      font-style: italic;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+
+    .deny-list {
+      list-style: none;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .deny-list li {
+      font-size: 15px;
+      color: var(--ink-soft);
+      opacity: 0.85;
+    }
+
+    .deny-list li::before { content: "— "; color: var(--accent-soft); }
+
+    .final-line {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sage);
+      max-width: 28ch;
+      line-height: 1.45;
+    }
+
+    /* Principles */
+    .full {
+      padding: 64px 48px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      flex: 1;
+      align-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .principle {
+      padding: 18px 12px;
+      border-top: 2px solid var(--sage);
+      background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.18));
+      min-height: 200px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .principle:hover {
+      transform: translateY(-4px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.28));
+      box-shadow: 0 12px 28px rgba(42, 42, 38, 0.08);
+    }
+
+    .slide.active .principle {
+      animation: blockIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .principle:nth-child(1) { animation-delay: 0.12s; }
+    .slide.active .principle:nth-child(2) { animation-delay: 0.22s; }
+    .slide.active .principle:nth-child(3) { animation-delay: 0.32s; }
+    .slide.active .principle:nth-child(4) { animation-delay: 0.42s; }
+    .slide.active .principle:nth-child(5) { animation-delay: 0.52s; }
+
+    .principle-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      color: var(--sage-mid);
+      transform-origin: center;
+    }
+
+    .slide.active .principle-icon {
+      animation: iconPop 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+
+    .slide.active .principle:nth-child(1) .principle-icon { animation-delay: 0.28s; }
+    .slide.active .principle:nth-child(2) .principle-icon { animation-delay: 0.38s; }
+    .slide.active .principle:nth-child(3) .principle-icon { animation-delay: 0.48s; }
+    .slide.active .principle:nth-child(4) .principle-icon { animation-delay: 0.58s; }
+    .slide.active .principle:nth-child(5) .principle-icon { animation-delay: 0.68s; }
+
+    .principle h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(15px, 1.55vw, 22px);
+      font-weight: 600;
+      color: var(--sage);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      word-break: break-word;
+      hyphens: auto;
+    }
+
+    .principle p {
+      font-size: clamp(12px, 1.05vw, 13.5px);
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    /* Constructor formula */
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+
+    .formula > * {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+
+    .slide.active .formula > * {
+      animation: chipIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .formula > *:nth-child(1) { animation-delay: 0.15s; }
+    .slide.active .formula > *:nth-child(2) { animation-delay: 0.22s; }
+    .slide.active .formula > *:nth-child(3) { animation-delay: 0.29s; }
+    .slide.active .formula > *:nth-child(4) { animation-delay: 0.36s; }
+    .slide.active .formula > *:nth-child(5) { animation-delay: 0.43s; }
+    .slide.active .formula > *:nth-child(6) { animation-delay: 0.5s; }
+    .slide.active .formula > *:nth-child(7) { animation-delay: 0.57s; }
+    .slide.active .formula > *:nth-child(8) { animation-delay: 0.64s; }
+    .slide.active .formula > *:nth-child(9) { animation-delay: 0.71s; }
+    .slide.active .formula > *:nth-child(10) { animation-delay: 0.78s; }
+    .slide.active .formula > *:nth-child(11) { animation-delay: 0.85s; }
+
+    .formula-chip {
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--sage);
+      font-weight: 500;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .formula-chip:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.95);
+    }
+
+    .formula-plus, .formula-eq {
+      color: var(--accent);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+    }
+
+    .formula-result {
+      padding: 10px 14px;
+      background: var(--sage);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .stat {
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.45);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.7);
+      box-shadow: 0 10px 24px rgba(42, 42, 38, 0.08);
+    }
+
+    .slide.active .stat {
+      animation: blockIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .stat:nth-child(1) { animation-delay: 0.2s; }
+    .slide.active .stat:nth-child(2) { animation-delay: 0.32s; }
+    .slide.active .stat:nth-child(3) { animation-delay: 0.44s; }
+
+    .stat strong {
+      display: block;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      color: var(--sage);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: var(--ink-soft);
+      line-height: 1.3;
+    }
+
+    /* Learn list two columns */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 20px;
+    }
+
+    .two-col .checklist li { font-size: 12.5px; }
+
+    /* Audience */
+    .audience {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .audience-item {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      background: rgba(255,255,255,0.42);
+      border: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .audience-item:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.72);
+      box-shadow: 0 10px 24px rgba(42, 42, 38, 0.08);
+    }
+
+    .slide.active .audience-item {
+      animation: blockIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .audience-item:nth-child(1) { animation-delay: 0.16s; }
+    .slide.active .audience-item:nth-child(2) { animation-delay: 0.26s; }
+    .slide.active .audience-item:nth-child(3) { animation-delay: 0.36s; }
+    .slide.active .audience-item:nth-child(4) { animation-delay: 0.46s; }
+    .slide.active .audience-item:nth-child(5) { animation-delay: 0.56s; }
+    .slide.active .audience-item:nth-child(6) { animation-delay: 0.66s; }
+
+    .audience-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--sage-mid);
+      margin-top: 2px;
+    }
+
+    .audience-item p {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+    }
+
+    /* Invitation list */
+    .for-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .for-list span {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.5);
+      font-size: 13px;
+      color: var(--sage);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .for-list span:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.9);
+    }
+
+    .slide.active .for-list span {
+      animation: chipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide.active .for-list span:nth-child(1) { animation-delay: 0.2s; }
+    .slide.active .for-list span:nth-child(2) { animation-delay: 0.28s; }
+    .slide.active .for-list span:nth-child(3) { animation-delay: 0.36s; }
+    .slide.active .for-list span:nth-child(4) { animation-delay: 0.44s; }
+    .slide.active .for-list span:nth-child(5) { animation-delay: 0.52s; }
+
+    /* Finale */
+    .finale {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      height: 100%;
+    }
+
+    .finale-copy {
+      padding: 56px 40px 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sign-block {
+      margin-top: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sign-block .name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 28px;
+      color: var(--sage);
+    }
+
+    .sign-block .role {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .cta {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--sage);
+    }
+
+    /* Controls */
+    .nav {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(250, 248, 244, 0.88);
+      color: var(--sage);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(42, 42, 38, 0.1);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--white);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(42, 42, 38, 0.14);
+    }
+
+    .nav-btn:active { transform: translateY(0); }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes blockIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes chipIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes listIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes iconPop {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reveal > * {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .slide.active .reveal > * {
+      animation: rise 0.65s ease both;
+    }
+
+    .slide.active .reveal > *:nth-child(1) { animation-delay: 0.05s; }
+    .slide.active .reveal > *:nth-child(2) { animation-delay: 0.12s; }
+    .slide.active .reveal > *:nth-child(3) { animation-delay: 0.18s; }
+    .slide.active .reveal > *:nth-child(4) { animation-delay: 0.24s; }
+    .slide.active .reveal > *:nth-child(5) { animation-delay: 0.3s; }
+    .slide.active .reveal > *:nth-child(6) { animation-delay: 0.36s; }
+    .slide.active .reveal > *:nth-child(7) { animation-delay: 0.42s; }
+
+    @media (max-width: 980px) {
+      .stage { width: 100vw; height: 100vh; border-radius: 0; }
+      .split, .slide-title, .finale { grid-template-columns: 1fr; }
+      .visual { min-height: 38vh; max-height: 42vh; }
+      .copy, .finale-copy, .full { padding: 56px 24px 100px; }
+      .num { top: 16px; left: 16px; }
+      h2 { max-width: none; }
+      .principles { grid-template-columns: 1fr; gap: 10px; overflow: auto; }
+      .principle { min-height: auto; }
+      .two-col, .audience, .stats { grid-template-columns: 1fr; }
+      .nav { right: 16px; bottom: 16px; }
+      .nav-btn { width: 40px; height: 40px; }
+      .split.reverse .copy { order: 1; }
+      .split.reverse .visual { order: 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="stage" id="stage">
+
+      <!-- 01 -->
+      <section class="slide slide-title split active" data-slide="0">
+        <div class="num">01</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Авторский метод</p>
+          <div>
+            <h1 class="brand-mark">СМАРТ-<br />ПИТАНИЕ</h1>
+            <p class="brand-sub">когда полезно становится просто</p>
+          </div>
+          <div class="divider"></div>
+          <ul class="deny-list">
+            <li>Не очередная диета</li>
+            <li>Не список запретов</li>
+            <li>Не меню, по которому придётся жить</li>
+          </ul>
+          <p class="final-line">Система питания, которую легко встроить в реальную жизнь.</p>
+          <p class="pill">Ирина Белякова</p>
+        </div>
+        <div class="visual">
+          <img src="i.webp" alt="Ирина Белякова" />
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="slide split" data-slide="1">
+        <div class="num">02</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Ежедневный вопрос</p>
+          <h2>«Что сегодня приготовить?»</h2>
+          <p class="lede">Каждый день мы решаем одну и ту же задачу:</p>
+          <p class="lead-strong">Что приготовить, чтобы было вкусно, полезно и понравилось всей семье?</p>
+          <div class="divider"></div>
+          <p class="lede">Мы многое знаем о питании. Но знания не всегда отвечают на главный вопрос:</p>
+          <p class="quote-block">«А что конкретно мне приготовить сегодня вечером?»</p>
+        </div>
+        <div class="visual">
+          <img src="assets/slide-kitchen.jpg" alt="Кухня и свежие продукты" />
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="slide split reverse" data-slide="2">
+        <div class="num">03</div>
+        <div class="visual">
+          <img src="assets/slide-bowl.jpg" alt="Полезная тарелка" />
+        </div>
+        <div class="copy reveal">
+          <p class="eyebrow">Суть проблемы</p>
+          <h2>Проблема не в отсутствии информации</h2>
+          <p class="lede">Рецептов сегодня — миллионы. Советов о питании — ещё больше. Но чем больше информации, тем сложнее принять простое решение.</p>
+          <ul class="checklist">
+            <li>Один продукт объявляют суперфудом</li>
+            <li>Другой предлагают исключить</li>
+            <li>Сегодня советуют одно — завтра противоположное</li>
+          </ul>
+          <p class="quote-block">Нам нужна понятная система выбора.</p>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="slide split" data-slide="3">
+        <div class="num">04</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Метод</p>
+          <h2>Для этого я создала метод СМАРТ-ПИТАНИЯ</h2>
+          <p class="lede">Он помогает перейти от «я знаю, как надо» к «я знаю, что делать».</p>
+          <ul class="checklist">
+            <li>Что купить и что всегда иметь дома</li>
+            <li>Как сочетать продукты и быстро приготовить</li>
+            <li>Как сделать полезное вкусным</li>
+            <li>Как из нескольких базовых продуктов получить разные блюда</li>
+            <li>Как не превращать правильное питание во вторую работу</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <img src="assets/slide-oils.jpg" alt="Оливковое масло и лимоны" />
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="slide" data-slide="4">
+        <div class="num">05</div>
+        <div class="full">
+          <div class="reveal">
+            <p class="eyebrow">Основа системы</p>
+            <h2 style="max-width:none">5 принципов СМАРТ-ПИТАНИЯ</h2>
+          </div>
+          <div class="principles">
+            <article class="principle">
+              <svg class="principle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c2 3 3 5.5 3 8a3 3 0 1 1-6 0c0-2.5 1-5 3-8Z"/><path d="M7 20h10"/><path d="M9 17c.8 1.2 1.8 2 3 2s2.2-.8 3-2"/></svg>
+              <h3>ПИТАТЕЛЬНО</h3>
+              <p>Еда должна давать организму то, что ему действительно необходимо.</p>
+            </article>
+            <article class="principle">
+              <svg class="principle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M11 12h2"/></svg>
+              <h3>СБАЛАНСИРОВАННО</h3>
+              <p>Не искать один «идеальный продукт», а правильно сочетать разные.</p>
+            </article>
+            <article class="principle">
+              <svg class="principle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4c2.5 2 4 4.2 4 7a4 4 0 0 1-8 0c0-2.8 1.5-5 4-7Z"/><path d="M5 14c1.5 1 2.2 2.2 2.2 3.6A2.2 2.2 0 0 1 5 19.8"/><path d="M19 14c-1.5 1-2.2 2.2-2.2 3.6A2.2 2.2 0 0 0 19 19.8"/></svg>
+              <h3>РАЗНООБРАЗНО</h3>
+              <p>Не жить на куриной грудке, гречке и салате.</p>
+            </article>
+            <article class="principle">
+              <svg class="principle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+              <h3>ПРОСТО</h3>
+              <p>Полезное блюдо не должно требовать половины дня на кухне.</p>
+            </article>
+            <article class="principle">
+              <svg class="principle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
+              <h3>ВКУСНО</h3>
+              <p>Питание без удовольствия трудно сделать образом жизни.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="slide" data-slide="5">
+        <div class="num">06</div>
+        <div class="full reveal" style="justify-content:center; gap:26px;">
+          <div>
+            <p class="eyebrow">Логика блюда</p>
+            <h2 style="max-width:18ch">Вместо сотен рецептов — конструктор</h2>
+          </div>
+          <p class="lede" style="max-width:52ch">Я не хочу, чтобы вы зависели от рецептов. Я хочу научить вас понимать логику блюда.</p>
+          <div class="formula">
+            <span class="formula-chip">овощи</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-chip">белковая основа</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-chip">источник энергии</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-chip">полезные жиры</span>
+            <span class="formula-plus">+</span>
+            <span class="formula-chip">вкус</span>
+            <span class="formula-eq">=</span>
+            <span class="formula-result">новое блюдо</span>
+          </div>
+          <ul class="checklist" style="max-width:48ch">
+            <li>Меняем один элемент — получаем новое блюдо</li>
+            <li>Добавляем другой соус — новый вкус</li>
+            <li>Используем сезонные продукты — новое меню</li>
+          </ul>
+          <p class="quote-block">Вы не запоминаете рецепты. Вы учитесь создавать их сами.</p>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="slide split reverse" data-slide="6">
+        <div class="num">07</div>
+        <div class="visual">
+          <img src="assets/slide-fridge.jpg" alt="Капсульный холодильник" />
+        </div>
+        <div class="copy reveal">
+          <p class="eyebrow">База дома</p>
+          <h2>Капсульный холодильник</h2>
+          <p class="lede">Представьте капсульный гардероб: в нём немного вещей, но они прекрасно сочетаются. Почему бы не применить тот же принцип к продуктам?</p>
+          <p class="lead-strong">Продуманный набор продуктов, из которых можно быстро собрать десятки завтраков, обедов и ужинов.</p>
+          <div class="divider"></div>
+          <p class="lede">Не холодильник, забитый продуктами. А холодильник, в котором <strong>всегда есть решение</strong>.</p>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="slide split" data-slide="7">
+        <div class="num">08</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Об эксперте</p>
+          <h2>Кто я и почему я говорю о питании</h2>
+          <p class="lead-strong" style="max-width:18ch">Ирина Белякова</p>
+          <p class="lede">Эксперт по работе с телом • диагност • диетолог • нутрициолог</p>
+          <div class="stats">
+            <div class="stat"><strong>14+</strong><span>лет практики</span></div>
+            <div class="stat"><strong>35 000+</strong><span>часов работы с телом</span></div>
+            <div class="stat"><strong>5 000+</strong><span>клиентов</span></div>
+          </div>
+          <p class="lede" style="margin-top:8px">Я вижу взаимосвязь: как человек питается → как живёт → как чувствует себя → как меняется его тело.</p>
+          <p class="quote-block">Подход вырос из практической работы с людьми.</p>
+        </div>
+        <div class="visual">
+          <img src="i.webp" alt="Ирина Белякова" />
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="slide split reverse" data-slide="8">
+        <div class="num">09</div>
+        <div class="visual">
+          <img src="assets/slide-notebook.jpg" alt="Заметки и утро" />
+        </div>
+        <div class="copy reveal">
+          <p class="eyebrow">Философия обучения</p>
+          <h2>Я не хочу учить вас «правильно есть»</h2>
+          <p class="lead-strong">Я хочу научить вас понимать питание.</p>
+          <p class="lede">Чтобы после курса вы не спрашивали «можно ли мне это?», а могли сами решить:</p>
+          <ul class="checklist">
+            <li>подходит ли вам продукт</li>
+            <li>с чем его лучше сочетать</li>
+            <li>как приготовить и чем заменить</li>
+            <li>как встроить его в питание семьи</li>
+          </ul>
+          <p class="quote-block">Настоящий результат — не зависимость от специалиста, а ваша компетентность.</p>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="slide split" data-slide="9">
+        <div class="num">10</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Курс</p>
+          <h2>Поэтому я создала курс</h2>
+          <p class="display" style="font-size:clamp(28px,3vw,40px); max-width:14ch;">«СМАРТ-ПИТАНИЕ. Вкусная система здоровой жизни»</p>
+          <p class="lede">Это не курс, на котором я выдам меню и скажу: «Теперь ешьте только так».</p>
+          <p class="lead-strong" style="max-width:24ch">Я научу вас строить собственную систему питания — под вашу жизнь и вашу семью.</p>
+        </div>
+        <div class="visual">
+          <img src="assets/slide-salmon.jpg" alt="Сбалансированное блюдо" />
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="slide split reverse" data-slide="10">
+        <div class="num">11</div>
+        <div class="visual">
+          <img src="assets/irina-cooking.jpg" alt="Готовка на кухне" />
+        </div>
+        <div class="copy reveal">
+          <p class="eyebrow">Результат</p>
+          <h2>Чему вы научитесь</h2>
+          <div class="two-col">
+            <ul class="checklist">
+              <li>Понимать принципы сбалансированного питания</li>
+              <li>Выбирать продукты без многочасового изучения этикеток</li>
+              <li>Создавать капсульный холодильник</li>
+              <li>Делать СМАРТ-заготовки</li>
+              <li>Собирать блюда без постоянного поиска рецептов</li>
+            </ul>
+            <ul class="checklist">
+              <li>Составлять меню на несколько дней</li>
+              <li>Использовать один продукт в разных блюдах</li>
+              <li>Готовить быстрее и разнообразнее</li>
+              <li>Адаптировать блюда для всей семьи</li>
+              <li>Понимать, почему вы выбираете именно эти продукты</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="slide split" data-slide="11">
+        <div class="num">12</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Главное</p>
+          <h2>Но главное, что вы получите, — спокойствие</h2>
+          <p class="lede">Вам больше не придётся каждый вечер начинать всё сначала.</p>
+          <ul class="checklist">
+            <li>«Что приготовить?»</li>
+            <li>«Это полезно или нет?»</li>
+            <li>«Что купить?»</li>
+            <li>«Чем кормить семью?»</li>
+            <li>«Почему я опять купила продукты, но приготовить нечего?»</li>
+          </ul>
+          <p class="quote-block">Вы открываете холодильник — и видите не продукты. Вы видите варианты.</p>
+        </div>
+        <div class="visual">
+          <img src="assets/irina-window.jpg" alt="Спокойствие и ясность" />
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="slide split reverse" data-slide="12">
+        <div class="num">13</div>
+        <div class="visual">
+          <img src="i.webp" alt="Ирина Белякова" />
+        </div>
+        <div class="copy reveal">
+          <p class="eyebrow">Почему именно я</p>
+          <h2>Зачем приходить именно ко мне</h2>
+          <p class="lede">Потому что я работаю не только с едой. Я много лет работаю с человеком и его телом.</p>
+          <p class="lead-strong" style="max-width:26ch">За каждым рационом стоит живой человек.</p>
+          <ul class="checklist">
+            <li>Со своим возрастом и ритмом жизни</li>
+            <li>С привычками, семьёй и предпочтениями</li>
+            <li>Со своими возможностями</li>
+          </ul>
+          <p class="quote-block">Моя задача — научить создавать систему под вашу жизнь.</p>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="slide split reverse" data-slide="13">
+        <div class="num">14</div>
+        <div class="visual">
+          <img src="assets/slide-olive.jpg" alt="Оливковая ветвь" />
+        </div>
+        <div class="copy reveal" style="gap:8px;">
+          <p class="eyebrow">Для кого</p>
+          <h2>Кому нужен этот курс</h2>
+          <div class="audience" style="grid-template-columns:1fr;">
+            <div class="audience-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
+              <p>Хотите заботиться о здоровье, но устали каждый день придумывать, что приготовить</p>
+            </div>
+            <div class="audience-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>
+              <p>Хотите питаться лучше, но не готовы жить на диете</p>
+            </div>
+            <div class="audience-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16v11H4z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>
+              <p>Покупаете хорошие продукты, но не всегда собираете из них меню</p>
+            </div>
+            <div class="audience-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+              <p>Цените время и хотите, чтобы полезная еда была удовольствием</p>
+            </div>
+          </div>
+          <p class="quote-block">Не только ЧТО есть — но и ПОЧЕМУ, КАК и С ЧЕМ.</p>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="slide split" data-slide="14">
+        <div class="num">15</div>
+        <div class="copy reveal">
+          <p class="eyebrow">Приглашение</p>
+          <h2>Я приглашаю вас на курс</h2>
+          <p class="display" style="font-size:clamp(26px,2.8vw,36px); max-width:14ch;">«СМАРТ-ПИТАНИЕ. Вкусная система здоровой жизни»</p>
+          <p class="lede">Мы не будем стремиться питаться идеально. Мы создадим систему, которой можно пользоваться каждый день.</p>
+          <div class="for-list">
+            <span>Для себя</span>
+            <span>Для семьи</span>
+            <span>Для здоровья</span>
+            <span>Для удовольствия</span>
+            <span>Для жизни</span>
+          </div>
+          <p class="quote-block">Чтобы в жизни было место для дел интереснее, чем постоянно думать: «Что же сегодня приготовить?»</p>
+        </div>
+        <div class="visual">
+          <img src="assets/slide-herbs.jpg" alt="Свежие травы и овощи" />
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="slide finale" data-slide="15">
+        <div class="num">16</div>
+        <div class="finale-copy reveal">
+          <p class="eyebrow">Финал</p>
+          <h1 class="brand-mark" style="font-size:clamp(40px,5vw,68px)">СМАРТ-<br />ПИТАНИЕ</h1>
+          <p class="quote-block" style="font-style:normal; max-width:20ch;">Знать — недостаточно. Важно понимать. А когда понимаешь — становится просто.</p>
+          <div class="sign-block">
+            <p class="name">Ирина Белякова</p>
+            <p class="role">Эксперт по работе с телом<br />Диагност • Диетолог • Нутрициолог<br />14+ лет • 35 000+ часов • 5 000+ клиентов</p>
+            <p class="cta">Присоединяйтесь к курсу. Давайте сделаем полезное питание естественной частью вашей жизни.</p>
+          </div>
+        </div>
+        <div class="visual">
+          <img src="i.webp" alt="Ирина Белякова" />
+        </div>
+      </section>
+
+      <div class="nav" aria-label="Навигация по слайдам">
+        <button type="button" class="nav-btn" id="prev" aria-label="Предыдущий слайд">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6 9 12l6 6"/></svg>
+        </button>
+        <button type="button" class="nav-btn" id="next" aria-label="Следующий слайд">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let index = 0;
+
+    function go(i) {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => {
+        s.classList.remove("active");
+        if (n === index) {
+          void s.offsetWidth;
+          s.classList.add("active");
+        }
+      });
+    }
+
+    document.getElementById("prev").addEventListener("click", () => go(index - 1));
+    document.getElementById("next").addEventListener("click", () => go(index + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) {
+        e.preventDefault();
+        go(index + 1);
+      } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) {
+        e.preventDefault();
+        go(index - 1);
+      } else if (e.key === "Home") {
+        go(0);
+      } else if (e.key === "End") {
+        go(slides.length - 1);
+      }
+    });
+
+    let touchX = null;
+    document.getElementById("stage").addEventListener("touchstart", (e) => {
+      touchX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.getElementById("stage").addEventListener("touchend", (e) => {
+      if (touchX == null) return;
+      const dx = e.changedTouches[0].screenX - touchX;
+      if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+      touchX = null;
+    }, { passive: true });
+  </script>
+</body>
+</html>
